@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/bottom_home"
+        android:icon="@drawable/ic_home_24"
+        android:title="Inicio" />
+
+    <item
+        android:id="@+id/bottom_category"
+        android:icon="@drawable/ic_category_24"
+        android:title="Categoría" />
+
+    <item
+        android:id="@+id/bottom_history"
+        android:icon="@drawable/ic_attendance_24"
+        android:title="Asistencia" />
+
+    <item
+        android:id="@+id/bottom_notification"
+        android:icon="@drawable/ic_notifications_24"
+        android:title="Notificaciones" />
+
+    <item
+        android:id="@+id/bottom_cart"
+        android:icon="@drawable/ic_chat_24"
+        android:title="Chat" />
+</menu>

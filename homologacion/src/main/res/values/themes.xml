@@ -1,0 +1,52 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.NavigationDrawerBottomNavigationBar" parent="Theme.MaterialComponents.Light.DarkActionBar">
+        <!-- Purple theme colors -->
+        <item name="colorPrimary">@color/purple_primary</item>
+        <item name="colorPrimaryVariant">@color/purple_dark</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/purple_light</item>
+        <item name="colorSecondaryVariant">@color/purple_dark</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <!-- Status bar color. -->
+        <item name="android:statusBarColor">@color/purple_primary</item>
+        <!-- Navigation bar color -->
+        <item name="android:navigationBarColor">@color/purple_primary</item>
+        <!-- Window background -->
+        <item name="android:windowBackground">@color/purple_surface</item>
+    </style>
+
+    <style name="Theme.NavigationDrawerBottomNavigationBar.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <!-- Status bar color for NoActionBar -->
+        <item name="android:statusBarColor">@color/purple_primary</item>
+        <!-- Navigation bar color -->
+        <item name="android:navigationBarColor">@color/purple_primary</item>
+    </style>
+
+    <style name="SwitchTheme" parent="Theme.MaterialComponents.Light">
+        <item name="colorPrimary">@color/purple_primary</item>
+        <item name="colorSecondary">@color/purple_light</item>
+        <item name="colorOnSurface">@color/jimTextSecondary</item>
+    </style>
+
+    <style name="TransparentDialog" parent="android:Theme.Dialog">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
+
+    <style name="SplashTheme" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/purple_primary</item>
+        <item name="colorPrimaryVariant">@color/purple_dark</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="android:statusBarColor">@color/purple_primary</item>
+        <item name="android:navigationBarColor">@color/purple_primary</item>
+        <item name="android:windowBackground">@color/purple_primary</item>
+        <item name="android:windowFullscreen">false</item>
+    </style>
+
+</resources>
