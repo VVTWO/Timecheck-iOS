@@ -1,25 +1,23 @@
 import SwiftUI
 
 enum BottomTab: Int, CaseIterable {
-    case home, categories, attendance, notifications, directory
+    case home, attendance, reports, profile
 
     var title: String {
         switch self {
-        case .home: return "Inicio"
-        case .categories: return "Categoría"
+        case .home:       return "Inicio"
         case .attendance: return "Asistencia"
-        case .notifications: return "Notificaciones"
-        case .directory: return "Directorio"
+        case .reports:    return "Reportes"
+        case .profile:    return "Perfil"
         }
     }
 
     var icon: String {
         switch self {
-        case .home: return "house.fill"
-        case .categories: return "square.grid.2x2.fill"
-        case .attendance: return "checkmark.circle.fill"
-        case .notifications: return "bell.fill"
-        case .directory: return "person.2.fill"
+        case .home:       return "house.fill"
+        case .attendance: return "calendar.badge.clock"
+        case .reports:    return "chart.bar.xaxis"
+        case .profile:    return "person.crop.circle.fill"
         }
     }
 }
@@ -47,11 +45,10 @@ struct MainTabView: View {
                     }
                     Spacer()
                     Text("TIMECHECK")
-                        .font(.system(size: 22, weight: .bold, design: .default))
+                        .font(.system(size: 22, weight: .bold))
                         .tracking(2)
                         .foregroundColor(.white)
                     Spacer()
-                    // Spacer for symmetry
                     Image(systemName: "line.horizontal.3")
                         .font(.title2)
                         .foregroundColor(.clear)
@@ -64,8 +61,8 @@ struct MainTabView: View {
                 Group {
                     if let dest = drawerDestination {
                         switch dest {
-                        case .home: bottomContent
-                        case .profile: ProfileView()
+                        case .home:     bottomContent
+                        case .profile:  ProfileView()
                         case .settings: SettingsView()
                         }
                     } else {
@@ -74,14 +71,12 @@ struct MainTabView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                // Bottom Navigation (only when showing bottom content)
                 if drawerDestination == nil || drawerDestination == .home {
                     bottomBar
                 }
             }
             .allowsHitTesting(!isDrawerOpen)
 
-            // Drawer overlay
             if isDrawerOpen {
                 Color.black.opacity(0.5)
                     .ignoresSafeArea()
@@ -91,7 +86,6 @@ struct MainTabView: View {
                     .transition(.opacity)
             }
 
-            // Drawer
             HStack(spacing: 0) {
                 DrawerView(
                     onSelect: { dest in
@@ -109,7 +103,6 @@ struct MainTabView: View {
                 .frame(width: 280)
                 .offset(x: isDrawerOpen ? 0 : -280)
                 .animation(.easeOut(duration: 0.3), value: isDrawerOpen)
-
                 Spacer()
             }
             .ignoresSafeArea()
@@ -119,11 +112,10 @@ struct MainTabView: View {
     @ViewBuilder
     private var bottomContent: some View {
         switch selectedTab {
-        case .home: HomeView()
-        case .categories: CategoriesView()
+        case .home:       HomeView()
         case .attendance: AttendanceView()
-        case .notifications: NotificationsView()
-        case .directory: DirectoryView()
+        case .reports:    CategoriesView()
+        case .profile:    ProfileView()
         }
     }
 

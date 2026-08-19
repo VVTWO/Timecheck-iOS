@@ -1,53 +1,7 @@
 import SwiftUI
 
 struct AttendanceView: View {
-    @State private var currentMonth = Date()
-    @State private var selectedDay: Int?
-    @State private var selectedRecord: AttendanceRecord?
-
-    private let attendanceData: [Int: AttendanceRecord] = [
-        1:  AttendanceRecord(type: .present, entryTime: "8:00 AM", exitTime: "5:00 PM"),
-        2:  AttendanceRecord(type: .present, entryTime: "7:58 AM", exitTime: "5:02 PM"),
-        3:  AttendanceRecord(type: .late,    entryTime: "8:15 AM", exitTime: "5:00 PM"),
-        4:  AttendanceRecord(type: .present, entryTime: "8:02 AM", exitTime: "5:05 PM"),
-        5:  AttendanceRecord(type: .present, entryTime: "7:55 AM", exitTime: "4:58 PM"),
-        8:  AttendanceRecord(type: .present, entryTime: "8:00 AM", exitTime: "5:00 PM"),
-        9:  AttendanceRecord(type: .present, entryTime: "7:59 AM", exitTime: "5:01 PM"),
-        10: AttendanceRecord(type: .late,    entryTime: "8:12 AM", exitTime: "5:00 PM"),
-        11: AttendanceRecord(type: .present, entryTime: "8:00 AM", exitTime: "5:00 PM"),
-        12: AttendanceRecord(type: .present, entryTime: "7:57 AM", exitTime: "4:59 PM"),
-        15: AttendanceRecord(type: .present, entryTime: "8:03 AM", exitTime: "5:02 PM"),
-        16: AttendanceRecord(type: .absent,  entryTime: "",        exitTime: ""),
-        17: AttendanceRecord(type: .present, entryTime: "8:00 AM", exitTime: "5:00 PM"),
-        18: AttendanceRecord(type: .present, entryTime: "7:58 AM", exitTime: "5:01 PM"),
-        19: AttendanceRecord(type: .present, entryTime: "8:01 AM", exitTime: "5:00 PM"),
-        22: AttendanceRecord(type: .present, entryTime: "7:59 AM", exitTime: "5:02 PM"),
-        23: AttendanceRecord(type: .late,    entryTime: "8:18 AM", exitTime: "5:00 PM"),
-        24: AttendanceRecord(type: .present, entryTime: "8:00 AM", exitTime: "5:00 PM"),
-        26: AttendanceRecord(type: .present, entryTime: "8:02 AM", exitTime: "5:01 PM"),
-        29: AttendanceRecord(type: .present, entryTime: "8:00 AM", exitTime: "5:00 PM"),
-        30: AttendanceRecord(type: .present, entryTime: "7:58 AM", exitTime: "5:02 PM"),
-        31: AttendanceRecord(type: .present, entryTime: "8:01 AM", exitTime: "5:00 PM"),
-    ]
-
-    private var monthName: String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "es_MX")
-        f.dateFormat = "MMMM yyyy"
-        return f.string(from: currentMonth).capitalized
-    }
-
-    private var stats: (present: Int, late: Int, absent: Int) {
-        var p = 0, l = 0, a = 0
-        attendanceData.values.forEach {
-            switch $0.type {
-            case .present: p += 1
-            case .late:    l += 1
-            case .absent:  a += 1
-            }
-        }
-        return (p, l, a)
-    }
+    @StateObject private var viewModel = AttendanceViewModel()
 
     private var today: Int {
         Calendar.current.component(.day, from: Date())
@@ -59,13 +13,13 @@ struct AttendanceView: View {
                 headerSection
                 todayBanner
                 calendarCard
-                if selectedDay != nil {
+                if viewModel.selectedDay != nil {
                     dayDetailCard
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .padding(.bottom, 28)
-            .animation(.spring(response: 0.35, dampingFraction: 0.8), value: selectedDay)
+            .animation(.spring(response: 0.35, dampingFraction: 0.8), value: viewModel.selectedDay)
         }
         .background(Color(hex: "#F8F5FC"))
     }
@@ -103,22 +57,22 @@ struct AttendanceView: View {
 
                 // Stats
                 HStack(spacing: 0) {
-                    statPill(value: "\(stats.present)", label: "Asistencias",
+                    statPill(value: "\(viewModel.stats.present)", label: "Asistencias",
                              icon: "checkmark.circle.fill", color: Color(hex: "#A5D6A7"))
                     Rectangle().fill(.white.opacity(0.25)).frame(width: 1, height: 36)
-                    statPill(value: "\(stats.late)", label: "Retardos",
+                    statPill(value: "\(viewModel.stats.late)", label: "Retardos",
                              icon: "clock.badge.exclamationmark.fill", color: Color(hex: "#FFCC80"))
                     Rectangle().fill(.white.opacity(0.25)).frame(width: 1, height: 36)
-                    statPill(value: "\(stats.absent)", label: "Faltas",
+                    statPill(value: "\(viewModel.stats.absent)", label: "Faltas",
                              icon: "xmark.circle.fill", color: Color(hex: "#EF9A9A"))
                 }
                 .padding(.vertical, 14)
                 .background(.white.opacity(0.12))
                 .clipShape(RoundedRectangle(cornerRadius: 14))
 
-                // Navegación de mes
+                // Navegación de mes MODIFICACION 
                 HStack {
-                    Button { changeMonth(-1) } label: {
+                    Button { viewModel.changeMonth(-1) } label: {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 14, weight: .bold))
                             .foregroundColor(.white)
@@ -126,11 +80,11 @@ struct AttendanceView: View {
                             .background(Circle().fill(.white.opacity(0.2)))
                     }
                     Spacer()
-                    Text(monthName)
+                    Text(viewModel.monthName)
                         .font(.system(size: 17, weight: .bold))
                         .foregroundColor(.white)
                     Spacer()
-                    Button { changeMonth(1) } label: {
+                    Button { viewModel.changeMonth(1) } label: {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 14, weight: .bold))
                             .foregroundColor(.white)
@@ -227,7 +181,7 @@ struct AttendanceView: View {
 
             // Grid días
             let cal = Calendar.current
-            let comps = cal.dateComponents([.year, .month], from: currentMonth)
+            let comps = cal.dateComponents([.year, .month], from: viewModel.currentMonth)
             let firstDay = cal.date(from: comps)!
             let daysInMonth = cal.range(of: .day, in: .month, for: firstDay)!.count
             let startWeekday = (cal.component(.weekday, from: firstDay) - 1) % 7
@@ -256,19 +210,13 @@ struct AttendanceView: View {
     }
 
     private func dayCell(day: Int) -> some View {
-        let record = attendanceData[day]
-        let isSelected = selectedDay == day
-        let isToday = day == today && Calendar.current.isDate(currentMonth, equalTo: Date(), toGranularity: .month)
+        let record = viewModel.attendanceData[day]
+        let isSelected = viewModel.selectedDay == day
+        let isToday = day == today && Calendar.current.isDate(viewModel.currentMonth, equalTo: Date(), toGranularity: .month)
 
         return Button {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                if selectedDay == day {
-                    selectedDay = nil
-                    selectedRecord = nil
-                } else {
-                    selectedDay = day
-                    selectedRecord = record
-                }
+                viewModel.selectDay(day)
             }
         } label: {
             ZStack {
@@ -315,12 +263,12 @@ struct AttendanceView: View {
     private var dayDetailCard: some View {
         VStack(spacing: 0) {
             // Encabezado coloreado según estado
-            let statusColor = selectedRecord?.type.color ?? AppTheme.textSecondary
-            let statusLabel = selectedRecord?.type.label ?? "📅 Sin registro"
+            let statusColor = viewModel.selectedRecord?.type.color ?? AppTheme.textSecondary
+            let statusLabel = viewModel.selectedRecord?.type.label ?? "📅 Sin registro"
 
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Día \(selectedDay!) — \(monthName)")
+                    Text("Día \(viewModel.selectedDay!) — \(viewModel.monthName)")
                         .font(.system(size: 13))
                         .foregroundColor(.white.opacity(0.85))
                     Text(statusLabel)
@@ -329,7 +277,7 @@ struct AttendanceView: View {
                 }
                 Spacer()
                 Button {
-                    withAnimation { selectedDay = nil; selectedRecord = nil }
+                    withAnimation { viewModel.selectedDay = nil; viewModel.selectedRecord = nil }
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 22))
@@ -344,14 +292,14 @@ struct AttendanceView: View {
                 detailTimeItem(
                     icon: "arrow.right.to.line.circle.fill",
                     label: "Entrada",
-                    time: selectedRecord?.type == .absent ? "--:--" : (selectedRecord?.entryTime ?? "--:--"),
+                    time: viewModel.selectedRecord?.type == .absent ? "--:--" : (viewModel.selectedRecord?.entryTime ?? "--:--"),
                     color: AppTheme.purplePrimary
                 )
                 Rectangle().fill(AppTheme.purpleBorder).frame(width: 1, height: 50)
                 detailTimeItem(
                     icon: "arrow.left.to.line.circle.fill",
                     label: "Salida",
-                    time: selectedRecord?.type == .absent ? "--:--" : (selectedRecord?.exitTime ?? "--:--"),
+                    time: viewModel.selectedRecord?.type == .absent ? "--:--" : (viewModel.selectedRecord?.exitTime ?? "--:--"),
                     color: AppTheme.purpleDark
                 )
             }
@@ -376,11 +324,5 @@ struct AttendanceView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func changeMonth(_ delta: Int) {
-        withAnimation(.easeInOut(duration: 0.25)) {
-            currentMonth = Calendar.current.date(byAdding: .month, value: delta, to: currentMonth)!
-            selectedDay = nil
-            selectedRecord = nil
-        }
-    }
+    private func changeMonth(_ delta: Int) {}
 }

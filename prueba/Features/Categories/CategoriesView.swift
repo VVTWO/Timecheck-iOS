@@ -1,44 +1,7 @@
 import SwiftUI
 
-// MARK: - Model
-struct Category: Identifiable {
-    let id = UUID()
-    let title: String
-    let icon: String
-    let color: Color
-    let tag: String
-    let description: String
-}
-
-// MARK: - View
 struct CategoriesView: View {
-    @State private var searchText = ""
-    @State private var selectedTag = "Todos"
-
-    private let tags = ["Todos", "Reportes", "Asistencia", "Solicitudes", "Herramientas"]
-
-    private let categories: [Category] = [
-        Category(title: "Reporte Mensual",    icon: "chart.bar.fill",                  color: AppTheme.purplePrimary, tag: "Reportes",     description: "Estadísticas del mes"),
-        Category(title: "Reporte Semanal",    icon: "chart.line.uptrend.xyaxis",        color: AppTheme.purpleLight,   tag: "Reportes",     description: "Estadísticas de la semana"),
-        Category(title: "Reporte Anual",      icon: "chart.pie.fill",                   color: AppTheme.purpleDark,    tag: "Reportes",     description: "Resumen del año"),
-        Category(title: "Horarios",           icon: "clock.fill",                       color: AppTheme.orangePrimary, tag: "Asistencia",   description: "Configurar horarios"),
-        Category(title: "Permisos",           icon: "lock.open.fill",                   color: Color(hex: "#E53E3E"),   tag: "Asistencia",   description: "Gestionar accesos"),
-        Category(title: "Registro QR",        icon: "qrcode.viewfinder",                color: Color(hex: "#4CAF50"),   tag: "Asistencia",   description: "Marcar asistencia"),
-        Category(title: "Vacaciones",         icon: "beach.umbrella.fill",              color: Color(hex: "#26C6DA"),   tag: "Solicitudes",  description: "Solicitar días libres"),
-        Category(title: "Incapacidad",        icon: "cross.case.fill",                  color: Color(hex: "#FF9800"),   tag: "Solicitudes",  description: "Reportar incapacidad"),
-        Category(title: "Home Office",        icon: "house.and.flag.fill",              color: AppTheme.purplePrimary, tag: "Solicitudes",  description: "Trabajo remoto"),
-        Category(title: "Exportar",           icon: "square.and.arrow.up.fill",         color: AppTheme.purpleLight,   tag: "Herramientas", description: "Exportar datos"),
-        Category(title: "Respaldo",           icon: "externaldrive.fill.badge.checkmark",color: Color(hex: "#4CAF50"),  tag: "Herramientas", description: "Crear respaldo"),
-        Category(title: "Configuración",      icon: "gearshape.2.fill",                 color: AppTheme.textSecondary, tag: "Herramientas", description: "Ajustes del sistema"),
-    ]
-
-    private var filtered: [Category] {
-        categories.filter { cat in
-            let matchesTag = selectedTag == "Todos" || cat.tag == selectedTag
-            let matchesSearch = searchText.isEmpty || cat.title.localizedCaseInsensitiveContains(searchText)
-            return matchesTag && matchesSearch
-        }
-    }
+    @StateObject private var viewModel = CategoriesViewModel()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -67,7 +30,7 @@ struct CategoriesView: View {
                         Text("Categorías")
                             .font(.system(size: 26, weight: .bold))
                             .foregroundColor(.white)
-                        Text("\(categories.count) módulos disponibles")
+                        Text("\(viewModel.categories.count) módulos disponibles")
                             .font(.system(size: 13))
                             .foregroundColor(.white.opacity(0.75))
                     }
@@ -86,7 +49,7 @@ struct CategoriesView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass")
                         .foregroundColor(AppTheme.textSecondary)
-                    TextField("Buscar categoría...", text: $searchText)
+                    TextField("Buscar categoría...", text: $viewModel.searchText)
                         .font(.system(size: 15))
                 }
                 .padding(12)
@@ -102,16 +65,16 @@ struct CategoriesView: View {
     private var filterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
-                ForEach(tags, id: \.self) { tag in
-                    Button { withAnimation(.spring(response: 0.3)) { selectedTag = tag } } label: {
+                ForEach(viewModel.tags, id: \.self) { tag in
+                    Button { withAnimation(.spring(response: 0.3)) { viewModel.selectedTag = tag } } label: {
                         Text(tag)
                             .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(selectedTag == tag ? .white : AppTheme.purplePrimary)
+                            .foregroundColor(viewModel.selectedTag == tag ? .white : AppTheme.purplePrimary)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)
                             .background(
                                 Capsule()
-                                    .fill(selectedTag == tag ? AppTheme.purplePrimary : .white)
+                                    .fill(viewModel.selectedTag == tag ? AppTheme.purplePrimary : .white)
                                     .shadow(color: .black.opacity(0.06), radius: 4, y: 2)
                             )
                     }
@@ -129,7 +92,7 @@ struct CategoriesView: View {
             columns: [GridItem(.flexible()), GridItem(.flexible())],
             spacing: 14
         ) {
-            ForEach(filtered) { cat in
+            ForEach(viewModel.filtered) { cat in
                 CategoryCard(category: cat)
             }
         }
@@ -138,7 +101,7 @@ struct CategoriesView: View {
 
 // MARK: - Category Card
 struct CategoryCard: View {
-    let category: Category
+    let category: AppCategory
     @State private var pressed = false
 
     var body: some View {
